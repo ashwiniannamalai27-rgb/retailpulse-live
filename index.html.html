@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetailPulse | Big Data Intelligence</title>
+<meta name="description" content="Interactive retail dataset generation, browser MapReduce analytics, charts, quality checks and benchmark reports.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='14' width='64' height='64' fill='%23155dfc'/%3E%3Cg fill='none' stroke='white' stroke-width='3'%3E%3Cellipse cx='32' cy='18' rx='17' ry='7'/%3E%3Cpath d='M15 18v27c0 4 8 7 17 7s17-3 17-7V18M15 32c0 4 8 7 17 7s17-3 17-7'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#f1f5f9;color:#0f172a;font-size:14px}
+aside{position:fixed;inset:0 auto 0 0;width:256px;background:#020617;color:#cbd5e1;display:flex;flex-direction:column;overflow-y:auto}
+.brand{display:flex;gap:12px;align-items:center;padding:24px;border-bottom:1px solid #1e293b}
+.logo{width:42px;height:42px;border-radius:10px;background:#155dfc;display:grid;place-items:center;flex:none}
+.brand b{display:block;color:#fff;font-size:20px}.brand small,.foot small{color:#94a3b8;font-size:12px}
+.ws{padding:18px 28px 8px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#64748b}
+nav{padding:0 16px;flex:1}
+nav a{display:flex;gap:12px;align-items:center;padding:12px;border-radius:8px;color:#cbd5e1;text-decoration:none;margin-bottom:4px}
+nav a:hover{background:#0f172a}nav a.on{background:#155dfc;color:#fff}
+.foot{padding:20px;border-top:1px solid #1e293b}.foot b{display:block;color:#fff}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{margin-left:256px;padding:24px}
+h1{font-size:30px}.sub{color:#64748b;margin:4px 0 24px;font-size:16px}
+h2{font-size:20px;margin-bottom:20px;display:flex;gap:12px;align-items:center}h2 svg{color:#155dfc}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;margin-bottom:24px;min-width:0}
+.alert{padding:20px 16px;border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:12px;margin-bottom:24px;display:flex;gap:14px;align-items:center}
+.alert.err{border-color:#fecaca;background:#fef2f2;color:#991b1b}
+.studio{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}.g4 .card{margin:0;padding:18px}
+.g4 small{color:#64748b}.g4 b{display:block;font-size:24px;margin-top:6px;overflow-wrap:anywhere}
+.lab{display:block;margin:0 0 8px}
+input,select,textarea{width:100%;padding:14px 12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;background:#fff;margin-bottom:22px}
+input[type=checkbox]{width:auto;margin:0 12px 0 0}
+input[type=range]{padding:0;border:0}
+button{font:inherit;cursor:pointer;border:1px solid #e2e8f0;background:#fff;border-radius:12px;padding:13px 18px;color:#334155}
+button.on{background:#155dfc;border-color:#155dfc;color:#fff}
+button.pri{width:100%;background:#155dfc;border:0;color:#fff;font-weight:700;font-size:16px;display:flex;justify-content:center;gap:12px;padding:17px;margin-top:16px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.box{border:1px solid #e2e8f0;border-radius:14px;padding:22px 20px}
+.box label{font-weight:700;font-size:16px;cursor:pointer}.box textarea{margin:14px 0 0;font-family:Consolas,monospace;font-size:13px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:17px 0;border-bottom:1px solid #f1f5f9;color:#64748b}.row b{color:#0f172a;text-align:right}
+.chip{display:inline-block;background:#eff6ff;color:#155dfc;border-radius:20px;padding:5px 12px;font-size:12px;margin:8px 6px 0 0}
+.note{color:#94a3b8;font-size:12px;margin-top:16px;line-height:1.6}
+.bar{height:10px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin:8px 0 14px}.bar i{display:block;height:100%;background:#155dfc;transition:width .2s}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:11px 12px;border-bottom:1px solid #f1f5f9;text-align:left}th{color:#64748b;font-size:12px;text-transform:uppercase}
+.hb{display:grid;grid-template-columns:140px 1fr 110px;gap:12px;align-items:center;margin:9px 0}.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb div{height:18px;background:#f1f5f9;border-radius:5px}.hb i{display:block;height:100%;background:#155dfc;border-radius:5px}.hb b{text-align:right;font-size:13px}
+.chart{width:100%;height:auto}.chart text{font-size:11px;fill:#64748b}
+.pie{display:flex;gap:32px;align-items:center;flex-wrap:wrap}.pie svg{width:240px;height:240px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px}
+.empty{text-align:center;padding:60px 20px;color:#64748b}.empty a{color:#155dfc}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:1000px){.studio{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){aside{position:static;width:100%}nav{display:flex;flex-wrap:wrap}.ws{display:none}main{margin:0;padding:14px}.g2,.g3{grid-template-columns:1fr 1fr}.hb{grid-template-columns:90px 1fr 90px}}
+.statusline{display:flex;align-items:center;gap:8px;color:#64748b;font-size:12px;margin:0 0 18px}
+.statusline:before{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a}
+.chartgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.chartgrid>.card{min-width:0}
+.chart{display:block;max-width:100%;overflow:visible}.chart text{font-family:inherit}.graph-caption{font-size:12px;color:#64748b;margin-top:8px}
+.report-note{line-height:1.6;color:#475569;font-size:13px;margin:8px 0}
+.quality-track{height:12px;border-radius:12px;background:#e2e8f0;overflow:hidden;margin:12px 0}.quality-track span{display:block;height:100%;background:#16a34a}
+.inline-check{display:flex;align-items:center;gap:8px;margin:14px 0;color:#475569;font-size:13px}.inline-check input{margin:0;width:16px;height:16px}
+.selectrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.donut-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}.donut-wrap .donut-label{position:absolute;text-align:center;font-size:13px;font-weight:700;pointer-events:none}
+@media(max-width:900px){.chartgrid{grid-template-columns:1fr}}@media(max-width:520px){.g2,.g3,.g4,.selectrow{grid-template-columns:1fr}.hb{grid-template-columns:90px 1fr 85px}.card{padding:16px}}
+@media print{aside,.acts,button,.inline-check,.statusline{display:none!important}main{margin:0;padding:0}.card{break-inside:avoid;border:1px solid #cbd5e1;box-shadow:none}body{background:#fff}.chartgrid{display:block}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo" id="logo"></div><div><b>RetailPulse</b><small>Big Data Intelligence</small></div></div>
+  <div class="ws">WORKSPACE</div>
+  <nav id="nav"></nav>
+  <div class="foot"><b>Browser MapReduce</b><small>Standalone Hadoop workflow demo</small></div>
+</aside>
+<main id="main"></main>
+
+<!-- Web Worker: generates the CSV and runs map -> shuffle -> reduce off the UI thread -->
+<script id="worker" type="text/js-worker">
+let blocks = [];
+const BLOCK = 1048576;
+const CSV_HEADER = 'transaction_id,date,store_id,product,category,quantity,unit_price,total_amount,payment_method,time';
+
+function rng(seed){               // mulberry32: same seed = same dataset
+  return () => {
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function generate(c){
+  const t0 = performance.now(), R = rng(c.seed), RT = rng(c.seed ^ 0x527a9f31), pay = ['UPI','Card','Cash','NetBanking','Wallet'];
+  const start = Date.parse(c.start + 'T00:00:00Z');
+  const dates = Array.from({length:c.days}, (_,i) => new Date(start + i*864e5).toISOString().slice(0,10));
+  blocks = []; let buf = [], size = 0, bytes = 0;
+  const enc = new TextEncoder();
+  for (let i = 1; i <= c.rows; i++){
+    const p = Math.floor(R()*c.products.length), pr = c.products[p];
+    const qty = 1 + Math.floor(R()*R()*5);
+    const price = Math.max(1, Math.round(pr.price*(0.9 + R()*0.2)));
+    const line = 'TXN' + String(i).padStart(7,'0') + ',' + dates[Math.floor(R()*c.days)] +
+      ',S' + String(1+Math.floor(R()*c.stores)).padStart(3,'0') + ',' + pr.name + ',' + pr.cat +
+      ',' + qty + ',' + price + ',' + qty*price + ',' + pay[Math.floor(R()*pay.length)] + ',' + String(Math.floor(RT()*24)).padStart(2,'0') + ':' + String(Math.floor(RT()*60)).padStart(2,'0') + ':' + String(Math.floor(RT()*60)).padStart(2,'0');
+    const len = (/^[\x00-\x7F]*$/.test(line) ? line.length : enc.encode(line).length) + 1;
+    if (size + len > BLOCK && buf.length){ blocks.push(buf.join('\n')); buf = []; size = 0; }
+    buf.push(line); size += len; bytes += len;
+    if (i % 10000 === 0) postMessage({type:'progress', stage:'Generating', pct:i/c.rows*100});
+  }
+  blocks.push(buf.join('\n'));
+  postMessage({type:'generated', blocks, bytes:bytes + enc.encode(CSV_HEADER+'\n').length, ms:performance.now()-t0});
+}
+
+function add(map, key, v){
+  const a = map.get(key);
+  if (a){ a[0]+=v[0]; a[1]+=v[1]; a[2]+=v[2]; } else map.set(key, v.slice());
+}
+
+function run(){
+  const t0 = performance.now(), mappers = [], outputs = [], seen = new Set();
+  const quality = {total:0,valid:0,invalid:0,missing:0,duplicates:0,inconsistent:0};
+  blocks.forEach((block, n) => {                          // MAP (+ combiner), one task per block
+    const s = performance.now(), out = new Map(), lines = block.split('\n');
+    for (const line of lines){
+      quality.total++;
+      const f = line.split(',');
+      const missing = f.length !== 10 || f.some(v=>!v.trim());
+      const duplicate = !missing && seen.has(f[0]);
+      if (!missing) seen.add(f[0]);
+      const bad = !missing && (!Number.isInteger(+f[5]) || +f[5]<=0 || !Number.isFinite(+f[6]) || +f[6]<=0 || !Number.isFinite(+f[7]) || +f[7]!==+f[5]*+f[6] || !/^\d{2}:\d{2}:\d{2}$/.test(f[9]));
+      if(missing)quality.missing++;
+      if(duplicate)quality.duplicates++;
+      if(bad)quality.inconsistent++;
+      if(missing || duplicate || bad){quality.invalid++;continue;}
+      quality.valid++;
+      const v = [+f[7], +f[5], 1];
+      add(out,'total|All',v); add(out,'category|'+f[4],v); add(out,'product|'+f[3],v);
+      add(out,'store|'+f[2],v); add(out,'date|'+f[1],v); add(out,'hour|'+f[9].slice(0,2)+':00',v); add(out,'payment|'+f[8],v);
+    }
+    outputs.push(out);
+    mappers.push({id:n+1, records:lines.length, bytes:new TextEncoder().encode(block+'\n').length, pairs:out.size, ms:performance.now()-s});
+    postMessage({type:'progress', stage:'Map', pct:(n+1)/blocks.length*80});
+  });
+  let s = performance.now();                              // SHUFFLE & SORT
+  const groups = new Map();
+  for (const out of outputs) for (const [k,v] of out){ if (!groups.has(k)) groups.set(k,[]); groups.get(k).push(v); }
+  const keys = [...groups.keys()].sort(), shuffle = performance.now()-s;
+  postMessage({type:'progress', stage:'Reduce', pct:90});
+  s = performance.now();                                  // REDUCE
+  const result = {total:[], category:[], product:[], store:[], date:[], hour:[], payment:[]};
+  for (const k of keys){
+    const sum = new Map(); for (const v of groups.get(k)) add(sum,k,v);
+    const sep=k.indexOf('|'), dim=k.slice(0,sep), name=k.slice(sep+1), [revenue,units,orders] = sum.get(k);
+    result[dim].push({name, revenue, units, orders});
+  }
+  postMessage({type:'done', result, quality, mappers, keys:keys.length, shuffle, reduce:performance.now()-s, ms:performance.now()-t0});
+}
+onmessage = e => e.data.type === 'generate' ? generate(e.data.config) : run();
+</script>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = n => Math.round(n).toLocaleString('en-IN');
+const inr = n => '₹' + (n >= 1e7 ? (n/1e7).toFixed(2)+' Cr' : n >= 1e5 ? (n/1e5).toFixed(2)+' L' : num(n));
+const COLORS = ['#2a78d6','#1baf7a','#eda100','#008300','#4a3aa7','#e34948','#e87ba4','#eb6834'];
+
+const ICONS = {
+  db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  grid:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+  file:'<path d="M5 3h9l5 5v13H5zM14 3v5h5M9 13h6M9 17h6"/>',
+  table:'<path d="M3 4h18v16H3zM3 10h18M9 4v16"/>',
+  server:'<path d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01"/>',
+  trend:'<path d="M3 17l6-6 4 4 8-8M3 21h18"/>',
+  store:'<path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>',
+  box:'<path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>',
+  pie:'<path d="M12 3a9 9 0 1 0 9 9h-9zM15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+  bulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.700V16h8v-1.300A7 7 0 0 0 12 2z"/>',
+  calc:'<path d="M5 3h14v18H5zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  sliders:'<path d="M4 7h10M20 7h0M4 17h2M12 17h8"/><circle cx="17" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'
+};
+const icon = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+
+const PAGES = [
+  ['overview','Overview','grid'],['dataset','Dataset Studio','file'],['explorer','Data Explorer','table'],
+  ['hadoop','Hadoop Monitor','server'],['sales','Sales Analytics','trend'],['stores','Store Intelligence','store'],
+  ['products','Product Intelligence','box'],['charts','Chart Builder','pie'],['quality','Data Quality','check'],['insights','Business Insights','bulb'],
+  ['simulator','What-if Simulator','calc'],['reports','Reports','file'],['benchmarks','Benchmark Reports','trend'],['system','System Information','gear']
+];
+
+const DEFAULT_PRODUCTS = `Electronics,Laptop,55000
+Electronics,Smartphone,18000
+Electronics,Headphones,1500
+Electronics,Smartwatch,3500
+Grocery,Rice 5kg,420
+Grocery,Cooking Oil,180
+Grocery,Coffee,320
+Grocery,Biscuits,60
+Clothing,T-Shirt,499
+Clothing,Jeans,1299
+Clothing,Saree,1800
+Clothing,Jacket,2200
+Furniture,Office Chair,4500
+Furniture,Study Table,6200
+Furniture,Sofa,22000
+Furniture,Bookshelf,3800
+Appliances,Refrigerator,26000
+Appliances,Washing Machine,21000
+Appliances,Microwave,8500
+Appliances,Mixer Grinder,3200`;
+
+const state = {
+  cfg:{rows:50000, stores:350, days:7, seed:42, start:'2026-12-01', custom:false, text:DEFAULT_PRODUCTS, auto:true},
+  blocks:null, bytes:0, used:null, job:null, busy:false, progress:null, msg:null,
+  search:'', page:0, chart:{dim:'category', metric:'revenue', type:'bar'}, sim:{price:0, volume:0, cost:70}, compare:['',''], history:[], genMs:0
+};
+try { Object.assign(state.cfg, JSON.parse(localStorage.getItem('rp-cfg'))); } catch {}
+try { const saved = JSON.parse(localStorage.getItem('rp-benchmarks-v2')); if(Array.isArray(saved)) state.history=saved; } catch {}
+const CSV_HEADER='transaction_id,date,store_id,product,category,quantity,unit_price,total_amount,payment_method,time';
+function saveHistory(){
+  try{localStorage.setItem('rp-benchmarks-v2',JSON.stringify(state.history));return true;}catch{return false;}
+}
+function recordBenchmark(d){
+  const row={run_id:(globalThis.crypto?.randomUUID?.() || Date.now()+'-'+Math.random().toString(36).slice(2)), created_at:new Date().toISOString(),
+    records:d.quality.total, valid:d.quality.valid, stores:d.result.store.length, products:d.result.product.length,
+    bytes:state.bytes, blocks:d.mappers.length, keys:d.keys, generation_ms:state.genMs,
+    processing_ms:d.ms, throughput:d.quality.valid/Math.max(d.ms/1000,0.001), seed:state.used.seed};
+  state.history.unshift(row);state.history=state.history.slice(0,100);return saveHistory();
+}
+
+function products(){
+  const text = state.cfg.custom ? state.cfg.text : DEFAULT_PRODUCTS;
+  return text.split('\n').map(l => l.split(',').map(x => x.trim()))
+    .filter(p => p.length === 3 && p[0] && p[1] && !p.slice(0,2).some(v=>v.includes('"')) && Number.isFinite(+p[2]) && +p[2] >= 1 && +p[2] <= 1e8)
+    .map(([cat,name,price]) => ({cat, name, price:+price}));
+}
+
+/* ---------- worker ---------- */
+const worker = new Worker(URL.createObjectURL(new Blob([$('#worker').textContent], {type:'text/javascript'})));
+worker.onmessage = ({data:d}) => {
+  if (d.type === 'progress'){
+    state.progress = d;
+    const b = $('#prog'); if (b) b.innerHTML = progressHTML();
+    return;
+  }
+  state.busy = false; state.progress = null;
+  if (d.type === 'generated'){
+    state.blocks = d.blocks; state.bytes = d.bytes; state.genMs=d.ms; state.job = null; state.page = 0;state.search='';
+    state.msg = {text:`Dataset generated: ${num(state.used.rows)} records in ${d.blocks.length} logical block(s).`};
+    if(state.used.auto){processData();return;}
+  } else if(d.type==='done'){
+    state.job = d;
+    state.compare=['',''];
+    const persisted=recordBenchmark(d);
+    state.msg = {text:`Browser MapReduce completed in ${(d.ms/1000).toFixed(3)} s. Analytics updated. ${persisted?'Benchmark saved.':'Benchmark available for this session.'}`};
+  }
+  render();
+};
+worker.onerror = e => { state.busy = false; state.msg = {err:true, text:'Processing failed: ' + e.message}; render(); };
+
+function generate(){
+  const c = state.cfg, list = products();
+  const ok = (v,max) => Number.isInteger(v) && v >= 1 && v <= max;
+  let err = !ok(c.rows,1e6) ? 'Transactions must be between 1 and 1,000,000.' :
+    !ok(c.stores,5000) ? 'Stores must be between 1 and 5,000.' :
+    !ok(c.days,3650) ? 'Days must be between 1 and 3,650.' :
+    !Number.isInteger(c.seed) ? 'Random seed must be a whole number.' :
+    !c.start || !Number.isFinite(Date.parse(c.start+'T00:00:00Z')) ? 'Choose a valid start date.' :
+    !list.length ? 'Add at least one "Category,Product,Price" line.' : '';
+  if (c.custom && list.length!==c.text.split('\n').filter(x=>x.trim()).length) err='Each product must have a category, name and numeric price (1–100,000,000), separated by commas; omit quotation marks.';
+  if (err){ state.msg = {err:true, text:err}; return render(); }
+  if(state.busy)return; state.busy = true; state.used = {...c, products:list}; state.job = null; state.blocks = null;state.progress={stage:'Generating',pct:0};
+  state.msg = {text:'Generating dataset...'};
+  worker.postMessage({type:'generate', config:state.used});
+  render();
+}
+function processData(){
+  if(state.busy || !state.blocks)return; state.busy = true; state.progress={stage:'Map',pct:0};state.msg = {text:'Browser MapReduce processing started.'};
+  worker.postMessage({type:'process'}); render();
+}
+
+/* ---------- shared pieces ---------- */
+const head = (t,s) => `<h1>${t}</h1><p class="sub">${s}</p>`;
+const card = (t,body) => `<div class="card"><h2>${t}</h2>${body}</div>`;
+const kpis = list => `<div class="g4">${list.map(([k,v]) => `<div class="card"><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
+const table = (cols,rows) => `<div class="scroll"><table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const progressHTML = () => state.progress ? `<div>${state.progress.stage} — ${Math.round(state.progress.pct)}%</div><div class="bar"><i style="width:${state.progress.pct}%"></i></div>` : '';
+const sorted = (a,m='revenue') => [...a].sort((x,y) => y[m]-x[m]);
+const fmt = m => m === 'revenue' ? inr : num;
+
+function hbars(data, m='revenue'){
+  const max = Math.max(1, ...data.map(d=>d[m]));
+  return data.map(d => `<div class="hb" title="${esc(d.name)}: ${num(d[m])}"><span>${esc(d.name)}</span><div><i style="width:${d[m]/max*100}%"></i></div><b>${fmt(m)(d[m])}</b></div>`).join('');
+}
+function line(data, m='revenue', area=false){
+  const W=900, H=280, max=Math.max(1,...data.map(d=>d[m]));
+  const x = i => data.length === 1 ? W/2 : 80 + i*(W-110)/(data.length-1), y = v => 240 - v/max*220;
+  const step = Math.ceil(data.length/8);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">` +
+    [0,.5,1].map(f => `<line x1="80" x2="${W-20}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="#e2e8f0"/><text x="70" y="${y(max*f)+4}" text-anchor="end">${fmt(m)(max*f)}</text>`).join('') +
+    (area && data.length ? `<polygon fill="#dbeafe" fill-opacity=".9" points="${x(0)},240 ${data.map((d,i)=>x(i)+','+y(d[m])).join(' ')} ${x(data.length-1)},240"/>` : '') +
+    `<polyline fill="none" stroke="#155dfc" stroke-width="2.5" points="${data.map((d,i)=>x(i)+','+y(d[m])).join(' ')}"/>` +
+    data.map((d,i) => `<circle cx="${x(i)}" cy="${y(d[m])}" r="4" fill="#155dfc"><title>${esc(d.name)}: ${num(d[m])}</title></circle>` +
+      (i%step ? '' : `<text x="${x(i)}" y="265" text-anchor="middle">${esc(/^\d{4}-\d{2}-\d{2}$/.test(d.name)?d.name.slice(5):d.name.length>14?d.name.slice(0,13)+'…':d.name)}</text>`)).join('') + '</svg>';
+}
+function pie(data, m='revenue', donut=true){
+  let list=sorted(data,m).filter(d=>d[m]>0);
+  if(list.length>8)list=[...list.slice(0,7),{name:'Other',[m]:list.slice(7).reduce((sum,d)=>sum+d[m],0)}];
+  const total=list.reduce((sum,d)=>sum+d[m],0)||1;let off=0;
+  const arcs=list.map((d,i)=>{
+    const p=d[m]/total*100, start=off, end=off+p;off=end;
+    const tooltip=`<title>${esc(d.name)}: ${p.toFixed(1)}%</title>`;
+    if(donut)return `<circle r="15.915" cx="21" cy="21" fill="none" stroke="${COLORS[i]}" stroke-width="7" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25-start}">${tooltip}</circle>`;
+    if(p>=99.99999)return `<circle cx="21" cy="21" r="19.5" fill="${COLORS[i]}">${tooltip}</circle>`;
+    const xy=v=>[21+19.5*Math.sin(v/100*2*Math.PI),21-19.5*Math.cos(v/100*2*Math.PI)];
+    const [x1,y1]=xy(start),[x2,y2]=xy(end);
+    return `<path d="M21 21 L${x1} ${y1} A19.5 19.5 0 ${p>50?1:0} 1 ${x2} ${y2} Z" fill="${COLORS[i]}">${tooltip}</path>`;
+  }).join('');
+  return `<div class="pie"><div class="donut-wrap"><svg viewBox="0 0 42 42" role="img" aria-label="${donut?'Donut':'Pie'} chart">${arcs}</svg>${donut?'<span class="donut-label">'+fmt(m)(total)+'</span>':''}</div><div>${list.map((d,i)=>`<p style="margin:8px 0"><span class="sw" style="background:${COLORS[i]}"></span>${esc(d.name)} — ${fmt(m)(d[m])} (${(d[m]/total*100).toFixed(1)}%)</p>`).join('')}</div></div>`;
+}
+function vbars(data,m='revenue'){
+  if(!data.length)return '<p class="empty">No values available.</p>';
+  const W=900,H=320, max=Math.max(1,...data.map(d=>d[m])), slot=780/data.length, bar=Math.min(54,slot*.62), y=v=>250-v/max*210;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Column chart">`+[0,.25,.5,.75,1].map(f=>`<line x1="90" x2="870" y1="${y(max*f)}" y2="${y(max*f)}" stroke="#e2e8f0"/><text x="80" y="${y(max*f)+4}" text-anchor="end">${fmt(m)(max*f)}</text>`).join('')+
+    data.map((d,i)=>{const x=90+i*slot+slot/2;return `<rect x="${x-bar/2}" y="${y(d[m])}" width="${bar}" height="${Math.max(1,250-y(d[m]))}" fill="#155dfc" rx="3"><title>${esc(d.name)}: ${fmt(m)(d[m])}</title></rect><text text-anchor="end" transform="translate(${x+3} 265) rotate(-42)">${esc(d.name.length>17?d.name.slice(0,16)+'…':d.name)}</text>`;}).join('')+'</svg>';
+}
+function radar(data,m='revenue'){
+  if(!data.length)return '<p class="empty">No values available.</p>';
+  if(data.length<3)return vbars(data,m);
+  const list=data.slice(0,12), max=Math.max(1,...list.map(d=>d[m])), cx=300,cy=205,R=143;
+  const point=(i,scale)=>[cx+Math.sin(2*Math.PI*i/list.length)*R*scale,cy-Math.cos(2*Math.PI*i/list.length)*R*scale];
+  const pts=scale=>list.map((_,i)=>point(i,scale).join(',')).join(' ');
+  return '<svg class="chart" viewBox="0 0 600 410" role="img" aria-label="Radar chart">'+[.2,.4,.6,.8,1].map(f=>`<polygon points="${pts(f)}" fill="none" stroke="#dbe4ee"/>`).join('')+
+    list.map((d,i)=>{const [x,y]=point(i,1),[tx,ty]=point(i,1.17);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#dbe4ee"/><text x="${tx}" y="${ty+4}" text-anchor="middle">${esc(d.name.length>16?d.name.slice(0,15)+'…':d.name)}</text>`;}).join('')+
+    `<polygon points="${list.map((d,i)=>point(i,d[m]/max).join(',')).join(' ')}" fill="#bfdbfe" fill-opacity=".65" stroke="#155dfc" stroke-width="2"/>`+
+    list.map((d,i)=>{const [x,y]=point(i,d[m]/max);return `<circle cx="${x}" cy="${y}" r="4" fill="#155dfc"><title>${esc(d.name)}: ${fmt(m)(d[m])}</title></circle>`;}).join('')+'</svg>';
+}
+function scatter(data,m='revenue'){
+  if(!data.length)return '<p class="empty">No values available.</p>';
+  const W=900,H=290,maxX=Math.max(1,...data.map(d=>d.orders)),maxY=Math.max(1,...data.map(d=>d[m])),x=v=>85+v/maxX*770,y=v=>240-v/maxY*215;
+  return '<svg class="chart" viewBox="0 0 900 290" role="img" aria-label="Scatter chart">'+[0,.25,.5,.75,1].map(f=>`<line x1="85" x2="855" y1="${y(maxY*f)}" y2="${y(maxY*f)}" stroke="#e2e8f0"/><text x="76" y="${y(maxY*f)+4}" text-anchor="end">${fmt(m)(maxY*f)}</text><text x="${x(maxX*f)}" y="260" text-anchor="middle">${num(maxX*f)}</text>`).join('')+
+    data.map(d=>`<circle cx="${x(d.orders)}" cy="${y(d[m])}" r="5" fill="#155dfc" opacity=".72"><title>${esc(d.name)}: ${num(d.orders)} transactions, ${fmt(m)(d[m])}</title></circle>`).join('')+'<text x="470" y="282" text-anchor="middle">Transactions</text></svg>';
+}
+function needJob(title, sub){
+  return head(title,sub) + `<div class="card empty">No processed results yet. Generate and process a dataset in <a href="#/dataset">Dataset Studio</a>.</div>`;
+}
+
+/* ---------- pages ---------- */
+function estimate(){
+  const c = state.cfg, list = products(), bytes = (c.rows||0)*65;
+  const cats = [...new Set(list.map(p=>p.cat))];
+  return card('Dataset Estimate', [
+    ['Dataset Mode', c.custom?'Custom':'Standard'], ['Transactions', num(c.rows||0)], ['Stores', num(c.stores||0)],
+    ['Duration', (c.days||0)+' Days'], ['Products', list.length], ['Categories', cats.length],
+    ['Estimated CSV Size', (bytes/1048576).toFixed(2)+' MiB'], ['Estimated Logical Blocks', Math.ceil(bytes/1048576)],
+    ['Logical Block Size', '1 MiB'], ['Processing Mode', 'Browser MapReduce']
+  ].map(([k,v])=>`<div class="row">${k}<b>${v}</b></div>`).join('') +
+  `<p style="margin-top:22px;font-weight:700">Configured Categories</p>${cats.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}
+   <p class="note">Estimates assume about 65 bytes per record. Generated CSV size and logical block count are shown after generation.</p>`);
+}
+
+const VIEWS = {
+  dataset(){
+    const c = state.cfg, dis = state.busy ? 'disabled' : '';
+    const field = (k,l,t='number') => `<div><label class="lab" for="f-${k}">${l}</label><input id="f-${k}" data-k="${k}" type="${t}" value="${esc(c[k])}" ${dis}></div>`;
+    return head('Dataset Studio','Configure, generate and process synthetic retail datasets.') +
+      (state.msg ? `<div class="alert ${state.msg.err?'err':''}">${icon('check')}<span>${esc(state.msg.text)}</span></div>` : '') +
+      `<div class="studio"><div>` +
+      card(icon('sliders')+'Dataset Configuration', `
+        <span class="lab">Quick Dataset Presets</span>
+        <div class="g3" style="margin-bottom:28px">${[[1e4,'10K'],[5e4,'50K'],[1e5,'100K'],[15e4,'150K'],[5e5,'500K'],[1e6,'1 Million']]
+          .map(([v,l])=>`<button data-preset="${v}" class="${c.rows===v?'on':''}" ${dis}>${l}</button>`).join('')}</div>
+        <div class="g2">${field('rows','Number of Transactions')}${field('stores','Number of Stores')}${field('days','Number of Days')}${field('seed','Random Seed')}${field('start','Start Date','date')}</div>
+        <div class="box"><label><input type="checkbox" data-k="custom" ${c.custom?'checked':''} ${dis}>Enable Custom Business Dataset</label>
+          ${c.custom ? `<p class="note">One product per line: Category,Product,Price</p><textarea rows="8" data-k="text" ${dis}>${esc(c.text)}</textarea>` : ''}</div>
+        <label class="inline-check"><input type="checkbox" data-k="auto" ${c.auto?'checked':''} ${dis}> Automatically process dataset and refresh analytics</label>
+        <button class="pri" data-act="generate" ${dis}>${icon('db')}Generate Dataset</button>
+        ${state.blocks ? `<button class="pri" data-act="process" ${dis}>${icon('server')}Run MapReduce</button>
+          <button class="pri" data-act="csv" ${dis}>${icon('file')}Download CSV (${(state.bytes/1048576).toFixed(2)} MiB)</button>` : ''}
+        <div id="prog" style="margin-top:18px">${progressHTML()}</div>`) +
+      `</div><div id="est">${estimate()}</div></div>`;
+  },
+
+  overview(){
+    const j = state.job; if (!j) return needJob('Overview','Business performance at a glance.');
+    const r = j.result, t = r.total[0];
+    return head('Overview','Business performance at a glance.') +
+      `<div class="statusline">Latest processed dataset · ${num(t.orders)} valid records · browser analytics</div>`+
+      kpis([['Total Revenue',inr(t.revenue)],['Transactions',num(t.orders)],['Units Sold',num(t.units)],['Average Order Value',inr(t.revenue/Math.max(1,t.orders))]]) +
+      kpis([['Active Stores',num(r.store.length)],['Products',num(r.product.length)],['Categories',num(r.category.length)],['Data Quality',((j.quality.valid/Math.max(1,j.quality.total))*100).toFixed(1)+'%']])+
+      `<div class="chartgrid">${card('Daily Revenue', line(r.date,'revenue',true))}${card('Revenue by Category', pie(r.category))}</div>`+
+      `<div class="chartgrid">${card('Hourly Transactions',vbars(r.hour,'orders'))}${card('Top 5 Products',hbars(sorted(r.product).slice(0,5)))}</div>`;
+  },
+
+  explorer(){
+    const h = head('Data Explorer','Search and browse the generated records.');
+    if (!state.blocks) return h + `<div class="card empty">Generate a dataset in <a href="#/dataset">Dataset Studio</a> first.</div>`;
+    return h + card('Records', `<input id="search" placeholder="Search by ID, date, store, product, category or payment (press Enter)" value="${esc(state.search)}"><div id="records">${records()}</div>`);
+  },
+
+  hadoop(){
+    const h = head('Hadoop Monitor','Browser-based MapReduce demonstration — logical blocks, map, shuffle and reduce.') + `<div id="prog">${progressHTML()}</div>`;
+    const j = state.job;
+    if (!j) return h + `<div class="card empty">${state.busy?'A job is running.':'No completed job. Process a dataset in <a href="#/dataset">Dataset Studio</a>.'}</div>`;
+    return h + kpis([['Status','SUCCEEDED'],['Map Tasks',j.mappers.length],['Output Keys',num(j.keys)],['Total Time',(j.ms/1000).toFixed(3)+' s']]) +
+      card('Map Tasks', table(['Task','Input block size','Records','Combined pairs','Time (ms)'],
+        j.mappers.map((m,i)=>['map_'+String(m.id).padStart(4,'0'), (m.bytes/1048576).toFixed(2)+' MiB', num(m.records), num(m.pairs), m.ms.toFixed(1)]))) +
+      card('Shuffle and Reduce', table(['Phase','Time (ms)'], [['Shuffle and sort',j.shuffle.toFixed(1)],['Reduce',j.reduce.toFixed(1)]]) +
+        '<p class="note">These are measured timings of a MapReduce simulation in your browser, not of a Hadoop cluster.</p>');
+  },
+
+  sales(){
+    const t='Sales Analytics', s='Trends by date and payment method.', j=state.job; if (!j) return needJob(t,s);
+    return head(t,'Analyse daily, hourly, category and payment trends.')+
+      `<div class="chartgrid">${card('Daily Revenue',line(j.result.date,'revenue',true))}${card('Daily Transactions',line(j.result.date,'orders'))}</div>`+
+      card('Hourly Revenue',vbars(j.result.hour))+
+      `<div class="chartgrid">${card('Hourly Transactions',vbars(j.result.hour,'orders'))}${card('Category Breakdown',pie(j.result.category))}</div>`+
+      card('Payment Methods',pie(j.result.payment,'orders'));
+  },
+
+  stores(){
+    const t='Store Intelligence', s='Compare store performance.', j=state.job; if (!j) return needJob(t,s);
+    const list = sorted(j.result.store);
+    const rows = a => a.map(d=>[d.name, inr(d.revenue), num(d.orders), inr(d.revenue/d.orders)]);
+    const cols = ['Store','Revenue','Orders','Avg order'];
+    const choices=[state.compare[0]||list[0].name,state.compare[1]||list[Math.min(1,list.length-1)].name];
+    const compareNames=[...new Set(choices)], selected=compareNames.map(name=>list.find(d=>d.name===name)).filter(Boolean);
+    const select=(i)=>`<div><label class="lab">Store ${i+1}</label><select data-compare="${i}">${list.map(d=>`<option value="${esc(d.name)}" ${choices[i]===d.name?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>`;
+    return head(t,s)+card('Compare Selected Stores',`<div class="selectrow">${select(0)}${select(1)}</div><div class="chartgrid"><div><b>Revenue</b>${hbars(selected)}</div><div><b>Transactions</b>${hbars(selected,'orders')}</div></div>${table(cols,rows(selected))}`)+
+      `<div class="chartgrid">${card('Top 10 Stores', hbars(list.slice(0,10)))}${card('Lowest 10 Stores', table(cols, rows(list.slice(-10).reverse())))}</div>`+
+      card(`All ${list.length} Stores`, `<div class="scroll" style="max-height:420px">${table(cols, rows(list))}</div>`);
+  },
+
+  products(){
+    const t='Product Intelligence', s='Product and category performance.', j=state.job; if (!j) return needJob(t,s);
+    return head(t,s)+`<div class="chartgrid">${card('Top Products by Revenue',hbars(sorted(j.result.product).slice(0,20)))}${card('Top Products by Units',hbars(sorted(j.result.product,'units').slice(0,20),'units'))}</div>`+
+      `<div class="chartgrid">${card('Category Revenue',vbars(j.result.category))}${card('Category Unit Demand',pie(j.result.category,'units'))}</div>`+
+      card('All Products',table(['Product','Revenue','Units','Transactions'],sorted(j.result.product).map(d=>[d.name,inr(d.revenue),num(d.units),num(d.orders)])));
+  },
+
+  charts(){
+    const t='Chart Builder', s='Build your own view of the processed data.', j=state.job; if (!j) return needJob(t,s);
+    const c = state.chart;
+    const sel = (k,l,opts) => `<div><label class="lab">${l}</label><select data-chart="${k}">${opts.map(o=>`<option ${c[k]===o?'selected':''}>${o}</option>`).join('')}</select></div>`;
+    let data = j.result[c.dim];
+    if (!['date','hour'].includes(c.dim)) data=sorted(data,c.metric);
+    const choices={bar:25,horizontal:30,line:60,area:60,pie:Infinity,donut:Infinity,radar:12,scatter:500};
+    const cap=choices[c.type]||25,list=data.slice(0,cap);
+    const view=c.type==='bar'?vbars(list,c.metric):c.type==='horizontal'?hbars(list,c.metric):c.type==='line'?line(list,c.metric):c.type==='area'?line(list,c.metric,true):c.type==='radar'?radar(list,c.metric):c.type==='scatter'?scatter(list,c.metric):pie(list,c.metric,c.type!=='pie');
+    const limit=data.length>cap?`Showing ${cap} of ${data.length} groups.`:c.type==='pie'||c.type==='donut'?'Small groups may be combined as Other.':'';
+    return head(t,'Choose measures, dimensions and one of eight chart types.')+
+      `<div class="card"><div class="g3">${sel('dim','Group by',['category','product','store','date','hour','payment'])}${sel('metric','Metric',['revenue','units','orders'])}${sel('type','Chart type',['bar','horizontal','line','area','pie','donut','radar','scatter'])}</div>${view}<p class="note">${limit}</p><div class="acts"><button data-act="chartcsv">Download chart data</button><button data-act="print">Print chart</button></div></div>`+
+      card('Chart Data',table(['Group','Revenue','Units','Transactions'],list.map(d=>[d.name,inr(d.revenue),num(d.units),num(d.orders)])));
+  },
+
+  quality(){
+    const t='Data Quality',s='Validation of the latest processed transaction records.',j=state.job;if(!j)return needJob(t,s);
+    const q=j.quality,score=q.total?q.valid/q.total*100:0;
+    return head(t,s)+kpis([['Quality Score',score.toFixed(2)+'%'],['Total Records',num(q.total)],['Valid Records',num(q.valid)],['Invalid Records',num(q.invalid)]])+
+      card('Validation Summary',`<div class="quality-track"><span style="width:${score}%"></span></div><p class="report-note">${num(q.valid)} of ${num(q.total)} records passed all validations. Invalid records are excluded from aggregate results.</p>`+
+        table(['Quality check','Failing records'],[['Missing or malformed fields',num(q.missing)],['Duplicate transaction IDs',num(q.duplicates)],['Invalid quantities, prices, time or inconsistent revenue',num(q.inconsistent)]])+
+        '<p class="note">The checks are performed on the actual generated dataset. Synthetic records are expected to be well formed; a 100% score does not prove real-world data quality.</p>')+
+      card('Validation Reconciliation', table(['Metric','Value'],[['Input records',num(q.total)],['Processed transactions',num(j.result.total[0]?.orders||0)],['Rejected records',num(q.invalid)],['Reconciled',q.total===q.valid+q.invalid&&q.valid===(j.result.total[0]?.orders||0)?'PASS':'FAIL']]));
+  },
+
+  insights(){
+    const t='Business Insights', s='Findings computed from your processed data.', j=state.job; if (!j) return needJob(t,s);
+    const r=j.result, total=r.total[0].revenue, c=sorted(r.category), p=sorted(r.product), st=sorted(r.store), d=sorted(r.date), pay=sorted(r.payment,'orders');
+    const share = x => (x.revenue/total*100).toFixed(1)+'%';
+    const hours=sorted(r.hour); const items = [
+      ['Leading category', `${c[0].name} brings in ${inr(c[0].revenue)} (${share(c[0])} of revenue).`],
+      ['Smallest category', `${c.at(-1).name} contributes ${share(c.at(-1))}.`],
+      ['Top product', `${p[0].name} earns ${inr(p[0].revenue)} from ${num(p[0].units)} units.`],
+      ['Best and weakest store', `${st[0].name} made ${inr(st[0].revenue)}; ${st.at(-1).name} made ${inr(st.at(-1).revenue)}.`],
+      ['Peak day', `${d[0].name} had the highest revenue at ${inr(d[0].revenue)}.`],
+      ['Preferred payment', `${pay[0].name} is used in ${(pay[0].orders/r.total[0].orders*100).toFixed(1)}% of transactions.`],
+      ['Peak sales hour', `${hours[0].name} recorded the highest hourly revenue at ${inr(hours[0].revenue)}. Consider reviewing staffing and stock availability during this period.`],
+      ['Inventory recommendation', `Review availability for ${sorted(r.product,'units')[0].name}, the highest-volume product. Investigate demand before changing inventory.`],
+      ['Store performance recommendation', `Compare ${st.at(-1).name} against similar stores before taking action; revenue alone does not explain the cause of low performance.`]
+    ];
+    return head(t,s) + items.map(([a,b])=>card(a, `<p>${esc(b)}</p>`)).join('') + '<p class="note">The data is synthetic, so these findings demonstrate the pipeline and do not describe a real market.</p>';
+  },
+
+  simulator(){
+    const t='What-if Simulator', s='Estimate the effect of price, volume and cost changes.'; if (!state.job) return needJob(t,s);
+    const m = state.sim;
+    const slider = (k,l,min,max) => `<label class="lab">${l}: <b id="v-${k}">${m[k]}%</b></label><input type="range" data-sim="${k}" min="${min}" max="${max}" value="${m[k]}">`;
+    return head(t,s) + card('Assumptions', slider('price','Price change',-30,30)+slider('volume','Sales volume change',-50,50)+slider('cost','Cost as share of current revenue',20,95)) + `<div id="simout">${simulation()}</div>`;
+  },
+
+  benchmarks(){
+    const h=head('Benchmark Reports','Compare processing performance across completed dataset runs.');
+    const rows=state.history, latest=rows[0];
+    const reportNote='<p class="report-note">Timings are measured in this browser’s MapReduce worker, not a live Hadoop cluster. History is saved locally in this browser; export CSV to keep a permanent copy.</p>';
+    if(!rows.length)return h+card('Run History',reportNote+'<p class="empty">Generate and process datasets of different sizes to create benchmark records.</p>');
+    const graph=[...rows].reverse().slice(-30).map((d,i)=>({name:(i+1)+': '+num(d.records),revenue:d.processing_ms/1000,units:d.throughput,orders:d.records}));
+    const runtime=graph.map(d=>({...d,orders:Math.round(d.revenue*1000)}));
+    return h+reportNote+
+      kpis([['Completed Runs',num(rows.length)],['Latest Input Records',num(latest.records)],['Latest Processing Time',(latest.processing_ms/1000).toFixed(3)+' s'],['Latest Throughput',num(latest.throughput)+'/s']])+
+      `<div class="chartgrid">${card('Processing Time (milliseconds)',vbars(runtime,'orders'))}${card('Throughput (records/sec)',vbars(graph,'units'))}</div>`+
+      card('Benchmark History',`<div class="acts" style="margin-bottom:15px"><button class="on" data-act="benchcsv">Download benchmark CSV</button><button data-act="print">Print / Save as PDF</button></div>`+
+        table(['Run time','Records','Valid','File size','Logical blocks','Generation (s)','Processing (s)','Records/s','Output keys'],rows.map(d=>[new Date(d.created_at).toLocaleString(),num(d.records),num(d.valid),(d.bytes/1048576).toFixed(2)+' MiB',d.blocks,(d.generation_ms/1000).toFixed(3),(d.processing_ms/1000).toFixed(3),num(d.throughput),num(d.keys)])));
+  },
+  reports(){
+    const t='Reports', s='Export your processed results.'; if (!state.job) return needJob(t,s);
+    const r = state.job.result;
+    return head(t,s) + `<div class="card acts"><button class="on" data-act="report">Download summary CSV</button><button data-act="json">Download JSON</button><button data-act="print">Print / Save as PDF</button><button data-act="benchcsv">Download benchmarks</button></div>`+
+      card('Execution Summary', table(['Measure','Value'],[['Records processed',num(r.total[0].orders)],['Total revenue',inr(r.total[0].revenue)],['Units sold',num(r.total[0].units)],['Data quality',((state.job.quality.valid/state.job.quality.total)*100).toFixed(2)+'%'],['Processing time',(state.job.ms/1000).toFixed(3)+' s'],['Engine','Browser MapReduce demonstration']]))+
+      ['category','product','date','hour','store','payment'].map(k => card('By '+k, table([k,'Revenue','Units','Orders'], r[k].map(d=>[d.name,inr(d.revenue),num(d.units),num(d.orders)])))).join('');
+  },
+
+  system(){
+    return head('System Information','Runtime and architecture.') + card('Environment', [
+      ['Engine','JavaScript MapReduce demonstration (Web Worker)'],['Hosting','Static site, no backend required'],['Logical block size','1 MiB'],['Hadoop cluster','Not connected in this standalone file'],['HDFS storage','Logical blocks in browser memory'],['Saved benchmark runs',state.history.length],
+      ['Logical CPU cores', navigator.hardwareConcurrency || 'Unknown'],['Browser', navigator.userAgent]
+    ].map(([k,v])=>`<div class="row">${k}<b>${esc(v)}</b></div>`).join(''));
+  }
+};
+
+function records(){
+  const q = state.search.toLowerCase(), size = 25, from = state.page*size, rows = []; let n = 0;
+  for (const block of state.blocks)
+    for (const l of block.split('\n'))
+      if (!q || l.toLowerCase().includes(q)){ if (n >= from && rows.length < size) rows.push(l.split(',')); n++; }
+  const pages = Math.max(1, Math.ceil(n/size));
+  return table(['Transaction','Date','Store','Product','Category','Qty','Unit price','Total','Payment','Time'], rows) +
+    `<p class="acts" style="margin-top:16px;align-items:center"><button data-page="-1" ${state.page?'':'disabled'}>Previous</button><span>Page ${num(state.page+1)} of ${num(pages)} · ${num(n)} records</span><button data-page="1" ${state.page+1<pages?'':'disabled'}>Next</button></p>`;
+}
+function simulation(){
+  const m = state.sim, base = state.job.result.total[0].revenue;
+  const rev = base*(1+m.price/100)*(1+m.volume/100), cost = base*(m.cost/100)*(1+m.volume/100), was = base*(1-m.cost/100);
+  return kpis([['Current Revenue',inr(base)],['Projected Revenue',inr(rev)],['Current Estimated Profit',inr(was)],['Projected Estimated Profit',(rev<cost?'−':'')+inr(Math.abs(rev-cost))]])+
+      card('Baseline vs Projected Revenue',vbars([{name:'Baseline',revenue:base},{name:'Projected',revenue:rev}]))+
+      card('Scenario Impact',table(['Measure','Baseline','Projected'],[['Revenue',inr(base),inr(rev)],['Assumed cost',inr(base*m.cost/100),inr(cost)],['Profit estimate',inr(was),(rev<cost?'−':'')+inr(Math.abs(rev-cost))],['Revenue change','—',((rev/Math.max(1,base)-1)*100).toFixed(2)+'%']])+'<p class="note">Hypothetical scenario only. Volume and price change independently; this is not a trained demand-forecasting model.</p>');
+}
+const csvCell=v=>{const t=String(v??'');return /[",\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};
+const csvRows=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\n');
+function download(name, parts, type='text/csv'){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(parts,{type})); a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- routing and events ---------- */
+function render(){
+  const id = location.hash.slice(2), page = VIEWS[id] ? id : 'dataset';
+  $('#nav').innerHTML = PAGES.map(([k,l,i]) => `<a href="#/${k}" class="${k===page?'on':''}">${icon(i)}${l}</a>`).join('');
+  $('#main').innerHTML = VIEWS[page]();
+}
+const save = () => { try { localStorage.setItem('rp-cfg', JSON.stringify(state.cfg)); } catch {} };
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.preset){ state.cfg.rows = +b.dataset.preset; save(); render(); }
+  if (b.dataset.page){ state.page += +b.dataset.page; $('#records').innerHTML = records(); }
+  const a = b.dataset.act;
+  if (a === 'generate') generate();
+  if (a === 'process') processData();
+  if (a === 'csv' && state.blocks) download('retail_transactions.csv', [CSV_HEADER+'\n', ...state.blocks.flatMap(x=>[x,'\n'])]);
+  if (a === 'report') download('retail_summary.csv',[csvRows([['dimension','name','revenue','units','orders'],...Object.entries(state.job.result).flatMap(([k,v])=>v.map(d=>[k,d.name,d.revenue,d.units,d.orders]))])]);
+  if (a === 'chartcsv' && state.job) download('retail_chart_data.csv',[csvRows([['dimension','name','revenue','units','orders'],...state.job.result[state.chart.dim].map(d=>[state.chart.dim,d.name,d.revenue,d.units,d.orders])])]);
+  if (a === 'benchcsv') {const keys=['run_id','created_at','records','valid','stores','products','bytes','blocks','generation_ms','processing_ms','throughput','keys','seed'];download('retailpulse_benchmarks.csv',[csvRows([keys,...state.history.map(d=>keys.map(k=>d[k]))])]);}
+  if (a === 'json') download('retail_results.json', [JSON.stringify(state.job.result,null,2)], 'application/json');
+  if (a === 'print') print();
+});
+document.addEventListener('input', e => {
+  const {k, sim} = e.target.dataset;
+  if (k && !['custom','auto'].includes(k)){
+    state.cfg[k] = ['start','text'].includes(k) ? e.target.value : Number(e.target.value);
+    save(); $('#est').innerHTML = estimate();
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('on', +b.dataset.preset === state.cfg.rows));
+  }
+  if (sim){ state.sim[sim] = +e.target.value; $('#v-'+sim).textContent = e.target.value+'%'; $('#simout').innerHTML = simulation(); }
+});
+document.addEventListener('change', e => {
+  if (['custom','auto'].includes(e.target.dataset.k)){ state.cfg[e.target.dataset.k] = e.target.checked; save(); render(); }
+  if ('compare' in e.target.dataset){state.compare[+e.target.dataset.compare]=e.target.value;render();}
+  if (e.target.dataset.chart){ state.chart[e.target.dataset.chart] = e.target.value; render(); }
+  if (e.target.id === 'search'){ state.search = e.target.value.trim(); state.page = 0; $('#records').innerHTML = records(); }
+});
+addEventListener('hashchange', () => { render(); scrollTo(0,0); });
+$('#logo').innerHTML = icon('db').replace('class="i"','class="i" style="width:24px;height:24px;color:#fff"');
+render();
+</script>
+</body>
+</html>
